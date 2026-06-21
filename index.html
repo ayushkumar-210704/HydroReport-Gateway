@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HydroReport Enterprise | SDG 6 Infrastructure Matrix</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen font-sans antialiased">
+
+    <div id="toastContainer" class="fixed top-5 right-5 z-50 space-y-3 pointer-events-none"></div>
+
+    <nav class="bg-slate-800 border-b border-slate-700 px-6 py-4 flex justify-between items-center shadow-lg">
+        <span class="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+            <span class="text-blue-500 font-extrabold text-2xl">💧</span> HydroReport Gateway <span class="text-xs bg-blue-500/10 text-blue-400 border border-blue-500/20 px-2 py-0.5 rounded font-mono">v2.5</span>
+        </span>
+        <span class="text-xs font-mono bg-blue-500/10 text-blue-400 border border-blue-500/30 px-3 py-1.5 rounded-full shadow-inner">SDG 6: Clean Water Portal</span>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <div class="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+                <h1 class="text-3xl font-extrabold text-white tracking-tight">Municipal Water Quality Analytical Hub</h1>
+                <p class="text-slate-400 mt-1">Crowdsourced public infrastructure audit system tracking local containment threats.</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 shadow-md">
+                <span class="text-slate-400 text-xs font-mono uppercase tracking-wider block">Total Filed Incidents</span>
+                <span id="metricTotal" class="text-3xl font-bold text-white mt-1 block">0</span>
+            </div>
+            <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 shadow-md">
+                <span class="text-slate-400 text-xs font-mono uppercase tracking-wider block">Active Enforcements</span>
+                <span id="metricPending" class="text-3xl font-bold text-amber-400 mt-1 block">0</span>
+            </div>
+            <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 shadow-md">
+                <span class="text-slate-400 text-xs font-mono uppercase tracking-wider block">Resolved Resolutions</span>
+                <span id="metricResolved" class="text-3xl font-bold text-emerald-400 mt-1 block">0</span>
+            </div>
+            <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 shadow-md flex flex-col justify-between">
+                <div>
+                    <span class="text-slate-400 text-xs font-mono uppercase tracking-wider block">Resolution Progress</span>
+                    <span id="metricPercent" class="text-2xl font-bold text-blue-400 mt-0.5 block">0%</span>
+                </div>
+                <div class="w-full bg-slate-700 rounded-full h-2 mt-2">
+                    <div id="metricProgressBar" class="bg-blue-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div class="bg-slate-800 p-6 rounded-xl border border-slate-700 shadow-xl h-fit">
+                <h2 class="text-sm font-bold text-white mb-4 uppercase tracking-wider text-blue-400 font-mono flex items-center gap-2">
+                    <span>📝</span> File Environmental Report
+                </h2>
+                <form id="reportForm" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">Geographical Location Landmark</label>
+                        <input type="text" id="locationInput" placeholder="e.g., Sector 4 Street 12" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500 transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">Observed Contamination Profile</label>
+                        <select id="issueInput" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500 transition-colors">
+                            <optgroup label="Water Quality Issues" class="bg-slate-800 text-slate-400">
+                                <option value="Discolored/Turbid Water">Discolored / Turbid Water</option>
+                                <option value="Foul Odor/Chemical Taste">Foul Odor / Chemical Taste</option>
+                                <option value="Sewage Mixture Contamination">Sewage Mixture Contamination</option>
+                                <option value="Chemical/Industrial Leakage">Chemical / Industrial Effluent Leakage</option>
+                            </optgroup>
+                            <optgroup label="Infrastructure & Sanitation Threats" class="bg-slate-800 text-slate-400">
+                                <option value="Pipeline Breach/Open Leakage">Main Supply Pipeline Breach</option>
+                                <option value="Stagnant Accumulation/Breeding">Stagnant Water/Vector Breeding Site</option>
+                                <option value="Public Standpost Malfunction">Public Standpost/Tap Malfunction</option>
+                                <option value="Low Pressure/Prolonged Outage">Critical Low Supply Pressure</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    <button type="submit" id="submitBtn" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold py-2.5 rounded-lg text-sm transition tracking-wide mt-2 flex justify-center items-center gap-2 shadow-lg">
+                        <span id="btnText">Broadcast Server Log</span>
+                        <div id="btnSpinner" class="hidden w-4 h-4 border-2 border-t-transparent border-white rounded-full animate-spin"></div>
+                    </button>
+                </form>
+            </div>
+
+            <div class="lg:col-span-2 bg-slate-800 rounded-xl border border-slate-700 shadow-xl overflow-hidden flex flex-col">
+                
+                <div class="px-6 py-4 border-b border-slate-700 bg-slate-800/50 space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                        <h2 class="text-sm font-bold text-white uppercase tracking-wider text-slate-400 font-mono">Live Infrastructure Monitoring Grid</h2>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                        <input type="text" id="searchInput" placeholder="🔍 Search location landmarks..." class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-blue-500">
+                        <select id="filterSelect" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-blue-500">
+                            <option value="ALL">All Categories</option>
+                            <option value="Pending Investigation">Pending Only</option>
+                            <option value="Resolved">Resolved Only</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="overflow-x-auto flex-1">
+                    <div id="tableContainer">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-850 border-b border-slate-700 text-xs text-slate-400 font-mono tracking-wider uppercase">
+                                    <th class="py-3 px-4">Timestamp & Area</th>
+                                    <th class="py-3 px-4">Contamination Details</th>
+                                    <th class="py-3 px-4 text-center">Status</th>
+                                    <th class="py-3 px-4 text-right">Administrative Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ledgerBody" class="divide-y divide-slate-700/50">
+                                </tbody>
+                        </table>
+                    </div>
+                    
+                    <div id="emptyState" class="hidden p-12 text-center flex flex-col items-center justify-center text-slate-500">
+                        <span class="text-5xl mb-3">📋</span>
+                        <p class="text-base font-medium font-mono">No matching incident sequences found.</p>
+                        <p class="text-xs mt-1 text-slate-600">Modify search filters or file a new consumer alert panel log.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const API_URL = 'http://127.0.0.1:5000/api/reports';
+        let waterReports = [];
+
+        const ledgerBody = document.getElementById('ledgerBody');
+        const tableContainer = document.getElementById('tableContainer');
+        const emptyState = document.getElementById('emptyState');
+        const reportForm = document.getElementById('reportForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const btnText = document.getElementById('btnText');
+        const btnSpinner = document.getElementById('btnSpinner');
+        const searchInput = document.getElementById('searchInput');
+        const filterSelect = document.getElementById('filterSelect');
+        const toastContainer = document.getElementById('toastContainer');
+
+        // Toast Pop-up Notification Engine
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `p-3 rounded-lg text-xs font-mono font-bold border shadow-xl flex items-center gap-2 transform translate-y-2 opacity-0 transition-all duration-300 pointer-events-auto bg-slate-800 text-white`;
+            
+            if (type === 'success') toast.classList.add('border-emerald-500/30', 'text-emerald-400');
+            else if (type === 'danger') toast.classList.add('border-rose-500/30', 'text-rose-400');
+            else toast.classList.add('border-blue-500/30', 'text-blue-400');
+
+            toast.innerHTML = `<span>⚙️</span> <span>${message}</span>`;
+            toastContainer.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 10);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-x-4');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Asynchronous REST API Fetch Request (GET)
+        async function fetchReports() {
+            try {
+                const response = await fetch(API_URL);
+                if (!response.ok) throw new Error('Server returned invalid status');
+                waterReports = await response.json();
+                renderTable();
+            } catch (err) {
+                showToast('API Network Failure: Ensure backend server is running on port 5000!', 'danger');
+            }
+        }
+
+        function calculateMetrics() {
+            const total = waterReports.length;
+            const resolved = waterReports.filter(r => r.status === 'Resolved').length;
+            const pending = total - resolved;
+            const percentage = total > 0 ? Math.round((resolved / total) * 100) : 0;
+
+            document.getElementById('metricTotal').innerText = total;
+            document.getElementById('metricPending').innerText = pending;
+            document.getElementById('metricResolved').innerText = resolved;
+            document.getElementById('metricPercent').innerText = `${percentage}%`;
+            document.getElementById('metricProgressBar').style.width = `${percentage}%`;
+        }
+
+        function renderTable() {
+            const searchKey = searchInput.value.toLowerCase().trim();
+            const filterKey = filterSelect.value;
+
+            const filteredReports = waterReports.filter(report => {
+                const matchesSearch = report.location.toLowerCase().includes(searchKey);
+                const matchesFilter = filterKey === 'ALL' || report.status === filterKey;
+                return matchesSearch && matchesFilter;
+            });
+
+            if (filteredReports.length === 0) {
+                tableContainer.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+            } else {
+                tableContainer.classList.remove('hidden');
+                emptyState.classList.add('hidden');
+                
+                ledgerBody.innerHTML = '';
+                filteredReports.forEach((report) => {
+                    const row = document.createElement('tr');
+                    row.className = "hover:bg-slate-750/40 transition-colors";
+                    
+                    const badgeClass = report.status === 'Resolved' 
+                        ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' 
+                        : 'bg-amber-500/10 text-amber-400 border-amber-500/20 animate-pulse';
+
+                    let actionControls = report.status === 'Pending Investigation'
+                        ? `<button onclick="resolveReport(${report.id})" class="bg-emerald-600 hover:bg-emerald-500 text-white font-mono text-xs px-2.5 py-1 rounded transition shadow-sm font-semibold">Resolve Case</button>`
+                        : `<button onclick="deleteReport(${report.id})" class="bg-rose-600/10 hover:bg-rose-600 text-rose-400 hover:text-white font-mono text-xs px-2.5 py-1 rounded border border-rose-500/20 transition shadow-sm font-semibold">Delete Log</button>`;
+
+                    row.innerHTML = `
+                        <td class="py-3.5 px-4">
+                            <span class="text-xs font-mono text-slate-500 block mb-0.5">${report.timestamp}</span>
+                            <span class="font-semibold text-sm text-slate-200 block">${report.location}</span>
+                        </td>
+                        <td class="py-3.5 px-4 text-sm text-slate-400">${report.issueType}</td>
+                        <td class="py-3.5 px-4 text-center">
+                            <span class="px-2 py-0.5 rounded text-xs font-mono font-bold border ${badgeClass}">
+                                ${report.status}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4 text-right">
+                            ${actionControls}
+                        </td>
+                    `;
+                    ledgerBody.appendChild(row);
+                });
+            }
+            calculateMetrics();
+        }
+
+        // Asynchronous REST API Update Request (PUT)
+        window.resolveReport = async function(id) {
+            try {
+                const response = await fetch(`${API_URL}/${id}/resolve`, { method: 'PUT' });
+                if (response.ok) {
+                    showToast('Incident updated to Resolved status on backend network.', 'success');
+                    await fetchReports();
+                }
+            } catch (err) {
+                showToast('Failed to connect to API target endpoint.', 'danger');
+            }
+        };
+
+        // Asynchronous REST API Deletion Request (DELETE)
+        window.deleteReport = async function(id) {
+            try {
+                const response = await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+                if (response.ok) {
+                    showToast('Incident successfully purged from backend array buffer.', 'danger');
+                    await fetchReports();
+                }
+            } catch (err) {
+                showToast('Failed to execute backend deletion query.', 'danger');
+            }
+        };
+
+        // Search and filter inputs event bindings
+        searchInput.addEventListener('input', renderTable);
+        filterSelect.addEventListener('change', renderTable);
+
+        // Asynchronous REST API Storage Form Submission (POST)
+        reportForm.addEventListener('submit', async function(event) {
+            event.preventDefault();
+
+            submitBtn.disabled = true;
+            btnText.innerText = "Syncing with Node...";
+            btnSpinner.classList.remove('hidden');
+
+            const locationValue = document.getElementById('locationInput').value;
+            const issueValue = document.getElementById('issueInput').value;
+            
+            const now = new Date();
+            const timeString = now.toLocaleDateString('en-GB') + ' ' + now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+
+            const payload = {
+                timestamp: timeString,
+                location: locationValue,
+                issueType: issueValue
+            };
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.ok) {
+                    showToast('Report synchronized dynamically via backend server pipeline.', 'info');
+                    document.getElementById('locationInput').value = '';
+                    await fetchReports();
+                }
+            } catch (err) {
+                showToast('Transmission pipeline dropped payload structure.', 'danger');
+            } finally {
+                submitBtn.disabled = false;
+                btnText.innerText = "Broadcast Server Log";
+                btnSpinner.classList.add('hidden');
+            }
+        });
+
+        // App Boot Execution
+        fetchReports();
+    </script>
+</body>
+</html>
